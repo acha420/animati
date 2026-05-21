@@ -1,0 +1,60 @@
+{% extends 'animator/base.html' %}
+{% block title %}Projects | Animati{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+{% block content %}
+<header class="topbar">
+  <a class="logo" href="{% url 'dashboard' %}">Animati</a>
+  <nav>
+    <span>{{ request.user.username }}</span>
+    <a class="nav-button" href="{% url 'dashboard' %}">Home</a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle dark theme">Dark</button>
+    <a href="{% url 'logout' %}">Log out</a>
+  </nav>
+</header>
+<main class="dashboard">
+  <section class="project-create">
+    <h1>New animation</h1>
+    <form method="post" action="{% url 'create_project' %}">
+      {% csrf_token %}
+      {{ form.title }}
+      <div class="form-grid">
+        <label>Width {{ form.width }}</label>
+        <label>Height {{ form.height }}</label>
+        <label>FPS {{ form.fps }}</label>
+      </div>
+      <button class="button primary" type="submit">Create project</button>
+    </form>
+  </section>
+  <section>
+    <div class="section-title">
+      <h2>Your projects</h2>
+      <span>{{ projects|length }} saved</span>
+    </div>
+    <div class="project-grid">
+      {% for project in projects %}
+        <article class="project-card">
+          <a href="{% url 'editor' project.id %}" class="thumb">
+            {% if project.thumbnail %}
+              <img src="{{ project.thumbnail }}" alt="{{ project.title }} preview">
+            {% else %}
+              <span>{{ project.width }} x {{ project.height }}</span>
+            {% endif %}
+          </a>
+          <div>
+            <h3><a href="{% url 'editor' project.id %}">{{ project.title }}</a></h3>
+            <p>{{ project.fps }} FPS · Updated {{ project.updated_at|date:"M j, Y H:i" }}</p>
+          </div>
+          <form method="post" action="{% url 'delete_project' project.id %}">
+            {% csrf_token %}
+            <button class="icon-text danger" type="submit">Delete</button>
+          </form>
+        </article>
+      {% empty %}
+        <p class="empty">No projects yet. Create your first animation above.</p>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% load static %}
+<script src="{% static 'animator/theme.js' %}"></script>
+{% endblock %}

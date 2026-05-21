@@ -1,0 +1,109 @@
+{% extends 'animator/base.html' %}
+{% load static %}
+{% block title %}{{ project.title }} | Animati{% endblock %}
+{% block body_class %}studio-page{% endblock %}
+{% block content %}
+{{ project.project_data|json_script:"project-data" }}
+<div class="studio" data-project-id="{{ project.id }}" data-save-url="{% url 'save_project' project.id %}">
+  <header class="studio-top">
+    <a class="logo" href="{% url 'dashboard' %}">Animati</a>
+    <input id="projectTitle" value="{{ project.title }}" aria-label="Project title">
+    <div class="top-actions">
+      <button data-action="undo" title="Undo">↶</button>
+      <button data-action="redo" title="Redo">↷</button>
+      <button data-action="save" class="accent">Save</button>
+      <button data-action="load-project">Load project</button>
+      <input id="projectImport" type="file" accept=".animatiV,.animati,application/json,video/mp4,video/webm,video/*" hidden>
+      <button data-action="export-video">Device save</button>
+      <button data-action="download-project">Project file</button>
+      <a class="nav-button" href="{% url 'dashboard' %}">Home</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle dark theme">Dark</button>
+      <a href="{% url 'logout' %}">Log out</a>
+    </div>
+  </header>
+
+  <aside class="tools" aria-label="Drawing tools">
+    <button class="tool active" data-tool="brush" title="Brush">✎</button>
+    <button class="tool" data-tool="eraser" title="Eraser">⌫</button>
+    <button class="tool" data-tool="line" title="Line">╱</button>
+    <button class="tool" data-tool="rect" title="Rectangle">□</button>
+    <button class="tool" data-tool="ellipse" title="Ellipse">○</button>
+    <button class="tool" data-tool="fill" title="Fill">▣</button>
+    <button class="tool" data-tool="lasso" title="Lasso select">L</button>
+    <button class="tool" data-tool="select" title="Move canvas">✥</button>
+    <button data-action="copy-selection" title="Copy lasso selection">C</button>
+    <button data-action="paste-selection" title="Paste lasso selection">P</button>
+    <button data-action="clear-frame" title="Clear frame">⌧</button>
+    <label title="Import image">＋<input id="imageImport" type="file" accept="image/*"></label>
+  </aside>
+
+  <main class="stage-wrap">
+    <div class="stage-toolbar">
+      <button data-action="play">▶</button>
+      <button data-action="prev-frame">‹</button>
+      <span id="frameReadout">Frame 1</span>
+      <button data-action="next-frame">›</button>
+      <label>Zoom <input id="zoom" type="range" min="35" max="180" value="75"></label>
+      <label><input id="onion" type="checkbox" checked> Onion</label>
+      <label><input id="grid" type="checkbox"> Grid</label>
+    </div>
+    <div class="canvas-shell">
+      <canvas id="backgroundCanvas"></canvas>
+      <canvas id="onionCanvas"></canvas>
+      <canvas id="drawingCanvas"></canvas>
+      <canvas id="overlayCanvas"></canvas>
+    </div>
+  </main>
+
+  <aside class="inspector">
+    <section>
+      <h2>Brush</h2>
+      <label>Color <input id="color" type="color" value="#111827"></label>
+      <label>Size <input id="size" type="range" min="1" max="80" value="8"></label>
+      <label>Opacity <input id="opacity" type="range" min="5" max="100" value="100"></label>
+      <label>Smoothing <input id="smoothing" type="range" min="0" max="90" value="25"></label>
+    </section>
+    <section>
+      <h2>Project</h2>
+      <label>FPS <input id="fps" type="number" min="1" max="60" value="{{ project.fps }}"></label>
+      <label>Canvas <span>{{ project.width }} x {{ project.height }}</span></label>
+      <p id="saveStatus">Ready</p>
+    </section>
+    <section>
+      <h2>Background</h2>
+      <div class="background-actions">
+        <button data-action="load-background">Load background</button>
+        <button data-action="clear-background">Clear</button>
+      </div>
+      <input id="backgroundImport" type="file" accept="image/*" hidden>
+      <label>Fit
+        <select id="backgroundFit">
+          <option value="cover">Cover</option>
+          <option value="contain">Contain</option>
+          <option value="stretch">Stretch</option>
+          <option value="center">Center</option>
+        </select>
+      </label>
+      <p id="backgroundStatus">No background</p>
+    </section>
+    <section>
+      <div class="panel-head">
+        <h2>Layers</h2>
+        <button data-action="add-layer">＋</button>
+      </div>
+      <div id="layers" class="layer-list"></div>
+    </section>
+  </aside>
+
+  <footer class="timeline">
+    <div class="timeline-actions">
+      <button data-action="add-frame">Add frame</button>
+      <button data-action="duplicate-frame">Duplicate</button>
+      <button data-action="delete-frame">Delete</button>
+    </div>
+    <div id="frames" class="frames"></div>
+  </footer>
+</div>
+<script src="{% static 'animator/theme.js' %}"></script>
+<script src="{% static 'animator/studio.js' %}"></script>
+{% endblock %}

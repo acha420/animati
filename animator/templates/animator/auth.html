@@ -1,0 +1,28 @@
+{% extends 'animator/base.html' %}
+{% block title %}{% if mode == 'login' %}Log in{% else %}Register{% endif %} | Animati{% endblock %}
+{% block body_class %}public-page{% endblock %}
+{% block content %}
+<main class="auth-shell">
+  <form class="auth-card" method="post">
+    {% csrf_token %}
+    <a class="brand-link" href="{% url 'home' %}">Animati Studio</a>
+    <h1>{% if mode == 'login' %}Welcome back{% else %}Create your studio{% endif %}</h1>
+    {% for field in form %}
+      <label>
+        <span>{{ field.label }}</span>
+        {{ field }}
+        {% for error in field.errors %}<small>{{ error }}</small>{% endfor %}
+      </label>
+    {% endfor %}
+    {% if form.non_field_errors %}
+      <div class="form-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <button class="button primary full" type="submit">{% if mode == 'login' %}Log in{% else %}Register{% endif %}</button>
+    {% if mode == 'login' %}
+      <p>New here? <a href="{% url 'register' %}">Create an account</a></p>
+    {% else %}
+      <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+    {% endif %}
+  </form>
+</main>
+{% endblock %}

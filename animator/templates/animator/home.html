@@ -1,0 +1,25 @@
+{% extends 'animator/base.html' %}
+{% block title %}Animati Studio{% endblock %}
+{% block body_class %}public-page{% endblock %}
+{% block content %}
+<main class="welcome">
+  <section class="welcome-copy">
+    <p class="eyebrow">Desktop animation studio</p>
+    <h1>Animati Studio</h1>
+    <p>Create frame-by-frame animation in the browser with drawing tools, onion skinning, layers, timeline playback, project saving, and exports.</p>
+    <div class="welcome-actions">
+      <a class="button primary" href="{% url 'register' %}">Create account</a>
+      <a class="button ghost" href="{% url 'login' %}">Log in</a>
+    </div>
+  </section>
+  <section class="welcome-preview" aria-label="Animation editor preview">
+    <div class="preview-toolbar"></div>
+    <div class="preview-stage">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="preview-timeline">
+      <b></b><b></b><b></b><b></b><b></b><b></b>
+    </div>
+  </section>
+</main>
+{% endblock %}
